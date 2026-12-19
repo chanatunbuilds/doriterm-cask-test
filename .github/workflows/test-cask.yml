@@ -34,6 +34,7 @@ jobs:
         run: |
           brew tap-new --no-git local/test
           cp Casks/doriterm.rb "$(brew --repository)/Library/Taps/local/homebrew-test/Casks/doriterm.rb"
+          brew trust local/test
 
       - name: brew style
         run: brew style "$CASK"
