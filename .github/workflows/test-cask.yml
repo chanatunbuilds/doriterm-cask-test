@@ -1,0 +1,82 @@
+name: Test Doriterm cask
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      CASK: local/test/doriterm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine
+        run: |
+          sw_vers
+          uname -m
+          brew --version
+
+      - name: Put the cask in a local tap
+        run: |
+          brew tap-new --no-git local/test
+          cp Casks/doriterm.rb "$(brew --repository)/Library/Taps/local/homebrew-test/Casks/doriterm.rb"
+
+      - name: brew style
+        run: brew style "$CASK"
+
+      - name: brew audit --strict --online
+        run: brew audit --cask --strict --online "$CASK"
+
+      - name: brew audit --new (notability, informational)
+        continue-on-error: true
+        run: brew audit --cask --new --online "$CASK"
+
+      - name: brew livecheck
+        run: brew livecheck --cask "$CASK"
+
+      - name: brew install --cask
+        run: brew install --cask "$CASK"
+
+      - name: Check the installed app
+        run: |
+          APP=/Applications/Doriterm.app
+          test -d "$APP"
+          defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString
+          lipo -archs "$APP/Contents/MacOS/Doriterm"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          spctl --assess --type execute --verbose=4 "$APP"
+          xcrun stapler validate "$APP"
+
+      - name: Launch and quit
+        run: |
+          open -a Doriterm
+          sleep 25
+          pgrep -fl "Doriterm.app/Contents/MacOS/Doriterm"
+          osascript -e 'quit app "Doriterm"' || true
+          sleep 5
+          pkill -f "Doriterm.app" || true
+
+      - name: Paths the app wrote
+        run: find ~/Library -maxdepth 3 \( -iname '*doriface*' -o -iname '*doriterm*' \) 2>/dev/null | sort
+
+      - name: brew uninstall --zap
+        run: brew uninstall --cask --zap "$CASK"
+
+      - name: Leftovers after zap
+        run: |
+          test ! -d /Applications/Doriterm.app
+          find ~/Library -maxdepth 3 \( -iname '*doriface*' -o -iname '*doriterm*' \) 2>/dev/null | sort
