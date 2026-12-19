@@ -5,8 +5,7 @@ cask "doriterm" do
   sha256 arm:   "e1e5f69ab94b2eddeca60354cc46b2c4d3e81f90ccb4c9f355fc2972678f7ce9",
          intel: "1034d2ed77d12337092dd6c9b7ccc3f4aaf0a50008b04f2b95d3e46f273b2b56"
 
-  url "https://github.com/sisyphuslabs/doriterm/releases/download/v#{version}/Doriterm-#{version}-#{arch}.dmg",
-      verified: "github.com/sisyphuslabs/doriterm/"
+  url "https://github.com/sisyphuslabs/doriterm/releases/download/v#{version}/Doriterm-#{version}-#{arch}.dmg"
   name "Doriterm"
   desc "Terminal for the shells and coding agents on all your machines"
   homepage "https://doriterm.com/"

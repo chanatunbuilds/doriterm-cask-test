@@ -65,8 +65,12 @@ jobs:
       - name: Launch and quit
         timeout-minutes: 3
         run: |
-          open -a Doriterm
+          xattr -p com.apple.quarantine /Applications/Doriterm.app || echo "no quarantine flag"
+          # Start the binary directly: open -a waits on the first-launch
+          # Gatekeeper prompt, which nobody can click on a CI runner.
+          /Applications/Doriterm.app/Contents/MacOS/Doriterm > /tmp/doriterm.log 2>&1 &
           sleep 25
+          tail -n 20 /tmp/doriterm.log || true
           pgrep -fl "Doriterm.app/Contents/MacOS/Doriterm"
           pkill -TERM -f "Doriterm.app" || true
           sleep 5
