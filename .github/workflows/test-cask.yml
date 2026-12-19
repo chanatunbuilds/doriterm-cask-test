@@ -63,13 +63,14 @@ jobs:
           xcrun stapler validate "$APP"
 
       - name: Launch and quit
+        timeout-minutes: 3
         run: |
           open -a Doriterm
           sleep 25
           pgrep -fl "Doriterm.app/Contents/MacOS/Doriterm"
-          osascript -e 'quit app "Doriterm"' || true
+          pkill -TERM -f "Doriterm.app" || true
           sleep 5
-          pkill -f "Doriterm.app" || true
+          pkill -KILL -f "Doriterm.app" || true
 
       - name: Paths the app wrote
         run: find ~/Library -maxdepth 3 \( -iname '*doriface*' -o -iname '*doriterm*' \) 2>/dev/null | sort
